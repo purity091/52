@@ -18,14 +18,22 @@ const SlideCanvas: React.FC<Props> = ({ slide, theme, logo, customCss, id }) => 
       id={id}
       className="slide-canvas"
       style={{
-        backgroundColor: theme.background,
+        background: theme.background,
         color: theme.textColor,
-        backgroundImage: slide.image ? `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url(${slide.image})` : 'none',
+        backgroundImage: slide.image ? `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url(${slide.image})` : theme.background,
         backgroundSize: 'cover',
         backgroundPosition: 'center'
       }}
     >
+      <div className="noise-overlay" />
       <style>{customCss}</style>
+
+      {/* Logo Display */}
+      {logo && (
+        <div className="slide-canvas__logo-container">
+          <img src={logo} alt="Logo" className="slide-canvas__logo-img" />
+        </div>
+      )}
 
       {/* Background Decor */}
       <div
@@ -36,42 +44,39 @@ const SlideCanvas: React.FC<Props> = ({ slide, theme, logo, customCss, id }) => 
         <TrendingUp size={120} color={theme.primary} />
       </div>
 
-      {/* Header / Logo */}
-      <div className="slide-canvas__header">
-        {logo ? (
-          <img src={logo} alt="Logo" className="slide-canvas__logo-img" />
-        ) : (
-          <div
-            className="slide-canvas__logo"
-            style={{ backgroundColor: theme.primary }}
-          >
-            R
-          </div>
-        )}
-        <span className="slide-canvas__brand" style={{ color: theme.textColor }}>
-          RADAR AL-MUSTATHMIR
-        </span>
-      </div>
+
 
       {/* Slide Content */}
-      <div className="slide-canvas__content">
+      <div 
+        className="slide-canvas__content"
+        style={{ textAlign: slide.textAlign || 'center' }}
+      >
         <h1
           className="slide-canvas__title"
-          style={{ color: theme.textColor }}
+          style={{ 
+            color: theme.textColor,
+            fontSize: slide.titleSize ? `${slide.titleSize}px` : '60px'
+          }}
         >
           {slide.title}
         </h1>
 
         <p
           className="slide-canvas__subtitle"
-          style={{ color: theme.accent }}
+          style={{ 
+            color: theme.accent,
+            fontSize: slide.subtitleSize ? `${slide.subtitleSize}px` : '24px'
+          }}
         >
           {slide.subtitle}
         </p>
 
         {slide.type === SlideType.INTRO && slide.description && (
           <div className="slide-canvas__description">
-            <p className="slide-canvas__description-text">
+            <p 
+              className="slide-canvas__description-text"
+              style={{ fontSize: slide.descriptionSize ? `${slide.descriptionSize}px` : '20px' }}
+            >
               {slide.description}
             </p>
             {slide.buttonText && (
@@ -93,7 +98,13 @@ const SlideCanvas: React.FC<Props> = ({ slide, theme, logo, customCss, id }) => 
         )}
 
         {slide.type === SlideType.STEPS && slide.points && (
-          <div className="slide-canvas__steps">
+          <div 
+            className="slide-canvas__steps"
+            style={{ 
+              alignItems: slide.textAlign === 'center' ? 'center' : slide.textAlign === 'left' ? 'flex-start' : 'flex-end',
+              textAlign: slide.textAlign || 'right'
+            }}
+          >
             {slide.points.map((point, idx) => (
               <div key={idx} className="slide-canvas__step">
                 <span className="slide-canvas__step-text">{point}</span>
@@ -114,15 +125,18 @@ const SlideCanvas: React.FC<Props> = ({ slide, theme, logo, customCss, id }) => 
       >
         <div 
           className="slide-canvas__footer-right"
-          style={{ color: theme.footerTextRight || '#ffffff' }}
+          style={{ 
+            color: theme.footerTextRight || '#ffffff',
+            fontWeight: 800
+          }}
         >
-          منصة المستثمر
+          منصة المستثمر الاقتصادية
         </div>
         <div 
           className="slide-canvas__footer-left"
-          style={{ color: theme.footerTextLeft || '#10b981' }}
+          style={{ color: theme.footerTextLeft || theme.primary }}
         >
-          al_investor.com
+          al-investor.com
         </div>
       </div>
     </div>

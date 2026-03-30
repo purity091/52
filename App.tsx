@@ -23,11 +23,21 @@ const App: React.FC = () => {
     if (!canvasRef.current) return;
     setIsExporting(true);
     try {
-      // Small delay to ensure any animations or state updates are settled
-      await new Promise(r => setTimeout(r, 100));
+      // Small delay to ensure all assets (fonts, gradients, patterns) are fully settled
+      await new Promise(r => setTimeout(r, 300));
       const dataUrl = await htmlToImage.toPng(canvasRef.current, {
-        quality: 1,
-        pixelRatio: 2, // High resolution
+        cacheBust: true,
+        pixelRatio: 2,
+        width: 1080,
+        height: 1080,
+        backgroundColor: state.theme.textColor === '#ffffff' ? '#000000' : '#ffffff', // Base fallback
+        style: {
+          transform: 'scale(1)',
+          left: '0',
+          top: '0',
+          opacity: '1',
+          visibility: 'visible',
+        }
       });
       const link = document.createElement('a');
       link.download = `radar-investor-slide-${state.currentSlideIndex + 1}.png`;
@@ -90,21 +100,21 @@ const App: React.FC = () => {
             {/* The actual canvas element for export */}
             <div className="canvas-scaler">
               <SlideCanvas
-                id="export-canvas"
                 slide={state.slides[state.currentSlideIndex]}
                 theme={state.theme}
                 logo={state.logo}
                 customCss={state.customCss}
               />
-              {/* Invisible anchor for html-to-image to target precisely */}
-              <div ref={canvasRef} className="canvas-anchor">
-                 <SlideCanvas
-                    slide={state.slides[state.currentSlideIndex]}
-                    theme={state.theme}
-                    logo={state.logo}
-                    customCss={state.customCss}
-                  />
-              </div>
+            </div>
+
+            {/* Invisible anchor for html-to-image to target precisely */}
+            <div ref={canvasRef} className="canvas-anchor">
+               <SlideCanvas
+                  slide={state.slides[state.currentSlideIndex]}
+                  theme={state.theme}
+                  logo={state.logo}
+                  customCss={state.customCss}
+                />
             </div>
 
             {/* Canvas Navigation Controls */}

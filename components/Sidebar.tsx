@@ -123,38 +123,162 @@ const Sidebar: React.FC<Props> = ({ state, setState }) => {
             </div>
 
             <div className="sidebar__section">
+               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <label className="sidebar__label" style={{ margin: 0 }}>ملاحقة الخط والنص</label>
+                <div style={{ display: 'flex', gap: '4px' }}>
+                  {(['right', 'center', 'left'] as const).map(align => (
+                    <button
+                      key={align}
+                      onClick={() => updateSlide({ textAlign: align })}
+                      className={`sidebar__type-btn ${currentSlide.textAlign === align ? 'sidebar__type-btn--active' : ''}`}
+                      style={{ padding: '4px 8px', fontSize: '10px' }}
+                    >
+                      {align === 'right' ? 'يمين' : align === 'center' ? 'وسط' : 'يسار'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div>
                 <label className="sidebar__label">العنوان الرئيسي</label>
-                <textarea
-                  value={currentSlide.title}
-                  onChange={(e) => updateSlide({ title: e.target.value })}
-                  className="sidebar__textarea"
-                  rows={3}
-                />
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                  <textarea
+                    value={currentSlide.title}
+                    onChange={(e) => updateSlide({ title: e.target.value })}
+                    className="sidebar__textarea"
+                    rows={2}
+                    style={{ flex: 1 }}
+                  />
+                  <input 
+                    type="number" 
+                    value={currentSlide.titleSize || 60} 
+                    onChange={(e) => updateSlide({ titleSize: parseInt(e.target.value) })}
+                    className="sidebar__input"
+                    style={{ width: '60px' }}
+                  />
+                </div>
               </div>
+
               <div>
                 <label className="sidebar__label">العنوان الفرعي</label>
-                <input
-                  type="text"
-                  value={currentSlide.subtitle}
-                  onChange={(e) => updateSlide({ subtitle: e.target.value })}
-                  className="sidebar__input"
-                />
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                  <input
+                    type="text"
+                    value={currentSlide.subtitle}
+                    onChange={(e) => updateSlide({ subtitle: e.target.value })}
+                    className="sidebar__input"
+                    style={{ flex: 1 }}
+                  />
+                  <input 
+                    type="number" 
+                    value={currentSlide.subtitleSize || 24} 
+                    onChange={(e) => updateSlide({ subtitleSize: parseInt(e.target.value) })}
+                    className="sidebar__input"
+                    style={{ width: '60px' }}
+                  />
+                </div>
               </div>
 
               {currentSlide.type === SlideType.INTRO && (
                 <div>
                   <label className="sidebar__label">الوصف</label>
-                  <textarea
-                    value={currentSlide.description}
-                    onChange={(e) => updateSlide({ description: e.target.value })}
-                    className="sidebar__textarea"
-                    rows={4}
-                  />
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                    <textarea
+                      value={currentSlide.description}
+                      onChange={(e) => updateSlide({ description: e.target.value })}
+                      className="sidebar__textarea"
+                      rows={3}
+                      style={{ flex: 1 }}
+                    />
+                    <input 
+                      type="number" 
+                      value={currentSlide.descriptionSize || 20} 
+                      onChange={(e) => updateSlide({ descriptionSize: parseInt(e.target.value) })}
+                      className="sidebar__input"
+                      style={{ width: '60px' }}
+                    />
+                  </div>
                 </div>
               )}
 
-              <div>
+              {currentSlide.type === SlideType.STEPS && (
+                <div>
+                  <label className="sidebar__label">النقاط / الخطوات</label>
+                  {(currentSlide.points || []).map((point, idx) => (
+                    <div key={idx} style={{ display: 'flex', gap: '4px', marginBottom: '4px' }}>
+                      <input
+                        value={point}
+                        onChange={(e) => {
+                          const newPoints = [...(currentSlide.points || [])];
+                          newPoints[idx] = e.target.value;
+                          updateSlide({ points: newPoints });
+                        }}
+                        className="sidebar__input"
+                        style={{ flex: 1 }}
+                      />
+                      <button 
+                         onClick={() => {
+                           const newPoints = (currentSlide.points || []).filter((_, i) => i !== idx);
+                           updateSlide({ points: newPoints });
+                         }}
+                         className="sidebar__remove-btn"
+                         style={{ padding: '4px' }}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  ))}
+                  <button 
+                    onClick={() => updateSlide({ points: [...(currentSlide.points || []), 'نقطة جديدة'] })}
+                    className="sidebar__type-btn"
+                    style={{ width: '100%', marginTop: '4px' }}
+                  >
+                    + إضافة نقطة
+                  </button>
+                </div>
+              )}
+
+              {currentSlide.type === SlideType.CHART && currentSlide.chartData && (
+                <div>
+                  <label className="sidebar__label">بيانات الرسم البياني</label>
+                  {currentSlide.chartData.map((data, idx) => (
+                    <div key={idx} style={{ display: 'flex', gap: '4px', marginBottom: '4px' }}>
+                      <input
+                        value={data.label}
+                        onChange={(e) => {
+                          const newData = [...(currentSlide.chartData || [])];
+                          newData[idx] = { ...data, label: e.target.value };
+                          updateSlide({ chartData: newData });
+                        }}
+                        className="sidebar__input"
+                        style={{ flex: 2 }}
+                        placeholder="العنوان"
+                      />
+                      <input
+                        type="number"
+                        value={data.value}
+                        onChange={(e) => {
+                          const newData = [...(currentSlide.chartData || [])];
+                          newData[idx] = { ...data, value: parseInt(e.target.value) || 0 };
+                          updateSlide({ chartData: newData });
+                        }}
+                        className="sidebar__input"
+                        style={{ flex: 1 }}
+                        placeholder="القيمة"
+                      />
+                    </div>
+                  ))}
+                  <button 
+                    onClick={() => updateSlide({ chartData: [...(currentSlide.chartData || []), { label: 'جديد', value: 500 }] })}
+                    className="sidebar__type-btn"
+                    style={{ width: '100%', marginTop: '4px' }}
+                  >
+                    + إضافة عنصر بيانات
+                  </button>
+                </div>
+              )}
+
+              <div style={{ marginTop: '12px' }}>
                 <label className="sidebar__label" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Upload size={14} />
                   صورة الخلفية

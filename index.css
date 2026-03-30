@@ -159,7 +159,7 @@ body {
 }
 
 .sidebar__textarea:focus {
-  ring: 1px solid #10b981;
+  box-shadow: 0 0 0 1px #10b981;
 }
 
 .sidebar__input {
@@ -173,7 +173,7 @@ body {
 }
 
 .sidebar__input:focus {
-  ring: 1px solid #10b981;
+  box-shadow: 0 0 0 1px #10b981;
 }
 
 .sidebar__file-input {
@@ -421,7 +421,7 @@ body {
 }
 
 .sidebar__css-textarea:focus {
-  ring: 1px solid #10b981;
+  box-shadow: 0 0 0 1px #10b981;
 }
 
 /* ================================
@@ -556,9 +556,10 @@ body {
 
 .canvas-anchor {
   position: absolute;
-  inset: 0;
-  z-index: -10;
-  opacity: 0;
+  top: -9999px;
+  left: -9999px;
+  width: 1080px;
+  height: 1080px;
   pointer-events: none;
 }
 
@@ -707,46 +708,55 @@ body {
   overflow: hidden;
   padding: 64px;
   user-select: none;
-  background-size: cover;
-  background-position: center;
+  /* background set in component */
+}
+
+/* Glass & Texture Overlays (Professional Effects) */
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 1;
 }
 
 .slide-canvas__bg-decor {
   position: absolute;
   top: 0;
+  left: 0;
   right: 0;
-  width: 100%;
-  height: 4px;
+  height: 6px;
+  z-index: 2;
 }
 
 .slide-canvas__bg-icon {
   position: absolute;
-  top: 40px;
-  right: 40px;
-  opacity: 0.2;
+  top: 60px;
+  right: 60px;
+  opacity: 0.35;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1));
+  z-index: 2;
 }
 
-.slide-canvas__header {
+.slide-canvas__logo-container {
   position: absolute;
   top: 48px;
   left: 48px;
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-.slide-canvas__logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  font-weight: 700;
+  z-index: 30;
+  padding: 8px;
+  background-color: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .slide-canvas__logo-img {
-  height: 40px;
+  height: 48px;
   width: auto;
   object-fit: contain;
 }
@@ -769,29 +779,29 @@ body {
 }
 
 .slide-canvas__title {
-  font-size: 60px;
-  font-weight: 700;
+  font-weight: 800;
   margin-bottom: 24px;
   line-height: 1.25;
   max-width: 1024px;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .slide-canvas__subtitle {
-  font-size: 24px;
-  font-weight: 500;
+  font-weight: 600;
   margin-bottom: 32px;
-  opacity: 0.8;
+  opacity: 0.95;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .slide-canvas__description {
   margin-top: 32px;
-  max-width: 672px;
+  max-width: 800px;
 }
 
 .slide-canvas__description-text {
-  font-size: 20px;
   line-height: 1.625;
-  opacity: 0.7;
+  opacity: 0.9;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .slide-canvas__button {

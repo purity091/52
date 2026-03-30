@@ -21,6 +21,10 @@ export interface Slide {
   chartData?: ChartDataPoint[];
   buttonText?: string;
   points?: string[];
+  textAlign?: 'right' | 'center' | 'left';
+  titleSize?: number;
+  subtitleSize?: number;
+  descriptionSize?: number;
 }
 
 export interface AppTheme {
